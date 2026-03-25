@@ -1,5 +1,28 @@
 
 node_modules/   
-.env            
-dist/           
-.DS_Store       
+.pnpm-store/
+.env    
+.env.local
+.env.production
+.env.development        
+dist/  
+dist/
+build/
+.next/
+out/         
+.DS_Store     
+Thumbs.db  
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+#Logs
+npm-debug.log*
+pnpm-debug.log*
+*.log
+
+# Turbo temporary files
+.turbo/
+.cache/
