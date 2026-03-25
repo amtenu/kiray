@@ -1,0 +1,14 @@
+{
+  "name": "kiray",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Calgary's smart real estate marketplace",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
