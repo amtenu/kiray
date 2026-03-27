@@ -6,6 +6,8 @@
   "author": "Amanuel Nigussie",
   "scripts": {
     "dev": "turbo dev",
+    "dev:api": "turbo dev --filter=api",
+    "dev:web": "turbo dev --filter=web",
     "build": "turbo build",
     "lint": "turbo lint",
     "clean": "turbo clean",
