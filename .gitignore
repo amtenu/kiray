@@ -25,4 +25,6 @@ pnpm-debug.log*
 
 # Turbo temporary files
 .turbo/
-.cache/
+.cache/.docker.env
+
+.docker.env
