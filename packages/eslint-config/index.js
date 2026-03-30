@@ -10,6 +10,7 @@ module.exports = {
     ecmaVersion: 2022,
     sourceType: "module",
   },
+  ignorePatterns: ["**/generated/**/*", "**/dist/**/*", "**/node_modules/**/*"],
   rules: {
     "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     "@typescript-eslint/no-explicit-any": "warn",
