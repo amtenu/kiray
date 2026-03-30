@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserService } from '../user/user.service';
@@ -14,7 +18,7 @@ export class AuthService {
     // 1. Check if user already exists
     const existingUser = await this.userService.findByEmail(email);
     if (existingUser) {
-      throw new Error('User already exists');
+      throw new ConflictException('User already exists');
     }
 
     // 2. Hash the password
@@ -43,8 +47,15 @@ export class AuthService {
     const payload = { sub: user.id, email: user.email };
     const access_token = this.jwtService.sign(payload);
 
-    // 4. Return token and user (without password)
-    const { password: _, ...userWithoutPassword } = user;
+    // Remove password from user object
+    const userWithoutPassword = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+
     return { access_token, user: userWithoutPassword };
   }
 }
