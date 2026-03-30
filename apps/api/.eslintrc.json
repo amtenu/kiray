@@ -1,12 +1,20 @@
 {
-  "name": "api",
-  "version": "0.0.1",
-  "description": "Kiray backend API",
-  "scripts": {
-    "dev": "nest start --watch",
-    "build": "nest build",
-    "start": "nest start",
-    "lint": "eslint \"src/**/*.ts\" --fix",
-    "test": "jest"
+  "extends": ["../../packages/eslint-config/index.js"],
+  "ignorePatterns": [
+    "test/**/*",
+    "*.spec.ts",
+    "*.e2e-spec.ts",
+    "src/auth/**/*"
+  ],
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module"
+  },
+  "rules": {
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_" }
+    ],
+    "@typescript-eslint/no-explicit-any": "warn"
   }
 }
