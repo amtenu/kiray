@@ -7,6 +7,84 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PropertyType {
+  House
+  Condo
+  Townhouse
+  Land
+}
+
+enum ActionType {
+  Sell
+  Rent
+}
+
+enum PriceType {
+  ONE_TIME
+  RECURRING
+}
+
+
+model Property {
+  id          String   @id @default(cuid())
+  
+  // Basic Info
+  title       String
+  description String
+  price       Float
+  priceType   PriceType
+  
+  // Address & Location
+  address     String
+  neighborhood String?
+  city        String
+  province    String
+  postalCode  String?
+  latitude    Float?
+  longitude   Float?
+  
+  // Property Details
+  propertyType PropertyType
+  action      ActionType
+  
+  // Rooms
+  bedrooms    Int?
+  bathrooms   Int?
+  
+  // Size
+  squareFeet  Int?
+  lotSize     String?
+  
+  
+  // Sell-specific
+  isSold      Boolean?   @default(false)
+  soldDate    DateTime?
+  
+  
+  // Rent-specific
+  securityDeposit Float?
+  availableDate  DateTime?
+  leaseTerm      String?
+  utilitiesIncluded Boolean? @default(false)
+  
+  // Media
+  photos      Json
+  featuredImage String?
+  videoTour     String?
+  floorPlan     String?
+  virtualTour3D String?
+  streetView    String?
+  
+  // Metadata
+  views       Int        @default(0)
+  postedBy    User       @relation(fields: [postedById], references: [id])
+  postedById  String
+  
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -14,4 +92,8 @@ model User {
   name      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  properties Property[]  // A user can have many properies
 }
+
+
