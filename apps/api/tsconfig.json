@@ -3,8 +3,8 @@
   "compilerOptions": {
     "baseUrl": "./",
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./"
   },
-  "include": ["src/**/*", "src/generated/**/*"],
-  "exclude": ["node_modules", "dist", "test"]
+  "include": ["src/**/*", "src/generated/**/*", "test/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
