@@ -23,7 +23,8 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install
-
+      - name: Generate Prisma Client
+        run: cd apps/api && npx prisma generate
       - name: Run linting
         run: cd apps/api && pnpm lint
 
