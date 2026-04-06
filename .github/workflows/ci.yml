@@ -30,3 +30,8 @@ jobs:
 
       - name: Run tests
         run: cd apps/api && pnpm test
+
+      - name: Run tests
+        env:
+          DATABASE_URL: "postgresql://johndoe:randompassword@localhost:5432/mydb?schema=public"
+        run: cd apps/api && pnpm test
