@@ -1,4 +1,4 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
 
 import { AuthService } from './auth.service';
 
@@ -9,15 +9,15 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('register')
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(
+    return await this.authService.register(
       registerDto.email,
       registerDto.password,
       registerDto.name,
     );
   }
 
+  @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() body: { email: string; password: string }) {
     return this.authService.login(body.email, body.password);
