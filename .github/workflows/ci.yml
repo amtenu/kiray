@@ -40,11 +40,11 @@ jobs:
       - name: Generate Prisma Client
         run: cd apps/api && npx prisma generate
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kiray_test
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kiray_test?schema=public
       - name: Run linting
         run: cd apps/api && pnpm lint
 
       - name: Run tests
         env:
-          DATABASE_URL: "postgresql://johndoe:randompassword@localhost:5432/mydb?schema=public"
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kiray_test?schema=public
         run: cd apps/api && pnpm test
