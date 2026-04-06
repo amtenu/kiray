@@ -4,7 +4,7 @@
     "test/**/*",
     "*.spec.ts",
     "*.e2e-spec.ts",
-    "src/auth/**/*",
+
     "**/generated/**/*",
     "jest.config.js"
   ],
