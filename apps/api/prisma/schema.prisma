@@ -7,93 +7,86 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Property {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  status            PropertyStatus @default(DRAFT)
+  title             String
+  description       String
+  price             Float
+  priceType         PriceType
+  address           String
+  neighborhood      String?
+  city              String
+  province          String
+  postalCode        String?
+  latitude          Float?
+  longitude         Float?
+  propertyType      PropertyType
+  action            ActionType
+  bedrooms          Int?
+  bathrooms         Int?
+  squareFeet        Int?
+  landSize          Float?
+  garage            Boolean?       @default(false)
+  basement          Boolean?       @default(false)
+  isSold            Boolean?       @default(false)
+  soldDate          DateTime?
+  securityDeposit   Float?
+  availableDate     DateTime?
+  leaseTerm         String?
+  utilitiesIncluded Boolean?       @default(false)
+  photos            String[]
+  featuredImage     String?
+  videoTour         String?
+  floorPlan         String?
+  virtualTour3D     String?
+  streetView        String?
+  views             Int            @default(0)
+  postedById        String
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  isDeleted         Boolean        @default(false)
+  deletedAt         DateTime?
+  postedBy          User           @relation(fields: [postedById], references: [id])
+}
+
+model User {
+  id         String     @id @default(cuid())
+  email      String     @unique
+  password   String
+  name       String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  role       UserRole   @default(BUYER)
+  properties Property[]
+}
+
 enum PropertyType {
-  House
-  Condo
-  Townhouse
-  Land
+  HOUSE
+  CONDO
+  TOWNHOUSE
+  LAND
+}
+
+enum PropertyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  ADMIN
 }
 
 enum ActionType {
-  Sell
-  Rent
+  SELL
+  RENT
 }
 
 enum PriceType {
   ONE_TIME
   RECURRING
 }
-
-
-model Property {
-  id          String   @id @default(cuid())
-  
-  // Basic Info
-  title       String
-  description String
-  price       Float
-  priceType   PriceType
-  
-  // Address & Location
-  address     String
-  neighborhood String?
-  city        String
-  province    String
-  postalCode  String?
-  latitude    Float?
-  longitude   Float?
-  
-  // Property Details
-  propertyType PropertyType
-  action      ActionType
-  
-  // Rooms
-  bedrooms    Int?
-  bathrooms   Int?
-  
-  // Size
-  squareFeet  Int?
-  lotSize     String?
-  
-  
-  // Sell-specific
-  isSold      Boolean?   @default(false)
-  soldDate    DateTime?
-  
-  
-  // Rent-specific
-  securityDeposit Float?
-  availableDate  DateTime?
-  leaseTerm      String?
-  utilitiesIncluded Boolean? @default(false)
-  
-  // Media
-  photos      Json
-  featuredImage String?
-  videoTour     String?
-  floorPlan     String?
-  virtualTour3D String?
-  streetView    String?
-  
-  // Metadata
-  views       Int        @default(0)
-  postedBy    User       @relation(fields: [postedById], references: [id])
-  postedById  String
-  
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-}
-
-
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  properties Property[]  // A user can have many properies
-}
-
-
