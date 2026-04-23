@@ -2,7 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyResponseDto } from './dto/property-response.dto';
-import { PropertyStatus } from '@prisma/client';
+import { PropertyStatus, Property } from '@prisma/client';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
 
@@ -14,7 +14,6 @@ export class PropertyService {
 
   async create(
     dto: CreatePropertyDto,
-
     userId: string,
   ): Promise<PropertyResponseDto> {
     if (dto.price < CALGARY_PRICE_MIN) {
@@ -43,19 +42,23 @@ export class PropertyService {
       data: { role: 'SELLER' },
     });
 
+    return this.mapToResponse(property);
+  }
+
+  private mapToResponse(property: Property): PropertyResponseDto {
     const response = new PropertyResponseDto();
     response.id = property.id;
     response.slug = property.slug;
-    response.status = PropertyStatus.DRAFT;
-    response.title = dto.title;
-    response.description = dto.description;
-    response.price = dto.price;
-    response.priceType = dto.priceType;
-    response.address = dto.address;
-    response.city = dto.city;
-    response.province = dto.province;
-    response.propertyType = dto.propertyType;
-    response.action = dto.action;
+    response.status = property.status;
+    response.title = property.title;
+    response.description = property.description;
+    response.price = property.price;
+    response.priceType = property.priceType;
+    response.address = property.address;
+    response.city = property.city;
+    response.province = property.province;
+    response.propertyType = property.propertyType;
+    response.action = property.action;
     response.bedrooms = null;
     response.bathrooms = null;
     response.squareFeet = null;
