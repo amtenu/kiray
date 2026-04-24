@@ -1,4 +1,12 @@
-import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  Get,
+  Query,
+} from '@nestjs/common';
 import { PropertyService } from './property.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyResponseDto } from './dto/property-response.dto';
@@ -8,10 +16,6 @@ import { AuthGuard } from '../auth/auth.guard';
 export class PropertyController {
   constructor(private readonly propertyService: PropertyService) {}
 
-  /**
-   * Creates a new property listing
-   * POST /api/v1/properties
-   */
   // @UseGuards checks JWT token
   //Only authenticated users can create listings
   @UseGuards(AuthGuard)
@@ -22,5 +26,16 @@ export class PropertyController {
     @Request() req: { user: { userId: string } },
   ): Promise<PropertyResponseDto> {
     return this.propertyService.create(dto, req.user.userId);
+  }
+
+  @Get()
+  async findAll(
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '10',
+  ) {
+    return this.propertyService.findAll({
+      page: parseInt(page, 10),
+      limit: parseInt(limit, 10),
+    });
   }
 }
