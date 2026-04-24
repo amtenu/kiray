@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 // Tests for PropertyService
 
@@ -19,6 +20,7 @@ describe('PropertyService', () => {
       findUnique: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      count: jest.fn(),
     },
     user: {
       update: jest.fn(),
@@ -190,6 +192,126 @@ describe('PropertyService', () => {
       await expect(service.create(dto, userId)).rejects.toThrow(
         'Price cannot exceed $50,000,000 CAD',
       );
+    });
+  });
+  describe('findAll', () => {
+    it('should return paginated properties', async () => {
+      const mockProperties = [
+        {
+          id: 'property-123',
+          title: 'Modern Condo in Beltline',
+          description: 'Beautiful condo',
+          price: 450000,
+          priceType: 'ONE_TIME',
+          status: 'PUBLISHED',
+          slug: 'modern-condo-in-beltline-abc123',
+          address: '123 Main St SW',
+          city: 'Calgary',
+          province: 'AB',
+          propertyType: 'CONDO',
+          action: 'SELL',
+          bedrooms: 2,
+          bathrooms: 1,
+          squareFeet: 950,
+          photos: [],
+          featuredImage: null,
+          views: 0,
+          isDeleted: false,
+          deletedAt: null,
+          postedById: 'user123',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ];
+
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count = jest.fn().mockResolvedValue(1);
+
+      const result = await service.findAll({ page: 1, limit: 10 });
+
+      expect(result.data).toBeDefined();
+      expect(result.meta).toBeDefined();
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.total).toBe(1);
+      expect(result.meta.totalPages).toBe(1);
+    });
+
+    it('should only return PUBLISHED properties', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue([]);
+      mockPrismaService.property.count = jest.fn().mockResolvedValue(0);
+
+      await service.findAll({ page: 1, limit: 10 });
+
+      expect(mockPrismaService.property.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: 'PUBLISHED',
+            isDeleted: false,
+          }),
+        }),
+      );
+    });
+
+    it('should not expose sensitive fields', async () => {
+      const mockProperties = [
+        {
+          id: 'property-123',
+          title: 'Modern Condo',
+          description: 'Beautiful condo',
+          price: 450000,
+          priceType: 'ONE_TIME',
+          status: 'PUBLISHED',
+          slug: 'modern-condo-abc123',
+          address: '123 Main St SW',
+          city: 'Calgary',
+          province: 'AB',
+          propertyType: 'CONDO',
+          action: 'SELL',
+          bedrooms: 2,
+          bathrooms: 1,
+          squareFeet: 950,
+          photos: [],
+          featuredImage: null,
+          views: 0,
+          isDeleted: false,
+          deletedAt: null,
+          postedById: 'user123',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ];
+
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count = jest.fn().mockResolvedValue(1);
+
+      const result = await service.findAll({ page: 1, limit: 10 });
+
+      result.data.forEach((property) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        expect((property as any).isDeleted).toBeUndefined();
+        expect((property as any).deletedAt).toBeUndefined();
+        expect((property as any).postedById).toBeUndefined();
+      });
+    });
+
+    it('should return empty array when no properties exist', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue([]);
+      mockPrismaService.property.count = jest.fn().mockResolvedValue(0);
+
+      const result = await service.findAll({ page: 1, limit: 10 });
+
+      expect(result.data).toEqual([]);
+      expect(result.meta.total).toBe(0);
+    });
+
+    it('should calculate pagination correctly', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue([]);
+      mockPrismaService.property.count = jest.fn().mockResolvedValue(25);
+
+      const result = await service.findAll({ page: 1, limit: 10 });
+
+      expect(result.meta.totalPages).toBe(3);
     });
   });
 });

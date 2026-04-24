@@ -47,6 +47,50 @@ export class PropertyService {
     return this.mapToResponse(property);
   }
 
+  async findAll(params: { page: number; limit: number }): Promise<{
+    data: PropertyResponseDto[];
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  }> {
+    const { page, limit } = params;
+    const skip = (page - 1) * limit;
+
+    const [properties, total] = await Promise.all([
+      this.prisma.property.findMany({
+        where: {
+          status: 'PUBLISHED',
+          isDeleted: false,
+        },
+        skip,
+        take: limit,
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+      this.prisma.property.count({
+        where: {
+          status: 'PUBLISHED',
+          isDeleted: false,
+        },
+      }),
+    ]);
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: properties.map((property) => this.mapToResponse(property)),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+      },
+    };
+  }
+
   private mapToResponse(property: Property): PropertyResponseDto {
     const response = new PropertyResponseDto();
     response.id = property.id;
