@@ -144,7 +144,7 @@ describe('PropertyService', () => {
     // USER ROLE
     it('should update user role to SELLER', async () => {
       const dto = validDto();
-      const userId = 'user-123';
+      const userId = 'user123';
 
       mockPrismaService.property.create.mockResolvedValue({
         id: 'property-123',
