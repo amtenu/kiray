@@ -31,7 +31,9 @@ export class PropertyService {
         ...dto,
         slug,
         status: PropertyStatus.DRAFT,
-        postedById: userId,
+        postedBy: {
+          connect: { id: userId }, //Create relationship rather than direct forign key
+        },
         photos: [],
         views: 0,
       },

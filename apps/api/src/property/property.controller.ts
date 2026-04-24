@@ -19,8 +19,8 @@ export class PropertyController {
   async create(
     @Body() dto: CreatePropertyDto,
 
-    @Request() req: { user: { id: string } },
+    @Request() req: { user: { userId: string } },
   ): Promise<PropertyResponseDto> {
-    return this.propertyService.create(dto, req.user.id);
+    return this.propertyService.create(dto, req.user.userId);
   }
 }

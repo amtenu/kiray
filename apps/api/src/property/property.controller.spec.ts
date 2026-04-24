@@ -20,7 +20,7 @@ describe('PropertyController', () => {
 
   //Simulates JWT guard attaching user to request
   const mockRequest = {
-    user: { id: 'user123' },
+    user: { userId: 'user123' },
   };
 
   beforeEach(async () => {
@@ -99,7 +99,7 @@ describe('PropertyController', () => {
 
       expect(mockPropertyService.create).toHaveBeenCalledWith(
         dto,
-        mockRequest.user.id,
+        mockRequest.user.userId,
       );
     });
 
