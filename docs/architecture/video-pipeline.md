@@ -109,4 +109,3 @@ model Property {
 | AI property highlights  | Auto-generate video highlights | Phase 3  |
 | 360° virtual tours      | Immersive property viewing     | Phase 2  |
 
----
