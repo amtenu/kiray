@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyResponseDto } from './dto/property-response.dto';
@@ -91,6 +95,22 @@ export class PropertyService {
     };
   }
 
+  async findOne(slug: string): Promise<PropertyResponseDto> {
+    const property = await this.prisma.property.findUnique({
+      where: { slug },
+    });
+
+    if (!property || property.status !== 'PUBLISHED' || property.isDeleted) {
+      throw new NotFoundException('Property not found');
+    }
+
+    const UpdatedProperty = await this.prisma.property.update({
+      where: { id: property.id },
+      data: { views: { increment: 1 } },
+    });
+    return this.mapToResponse(UpdatedProperty);
+  }
+
   private mapToResponse(property: Property): PropertyResponseDto {
     const response = new PropertyResponseDto();
     response.id = property.id;
@@ -110,7 +130,7 @@ export class PropertyService {
     response.squareFeet = null;
     response.photos = [];
     response.featuredImage = null;
-    response.views = 0;
+    response.views = property.views;
     response.createdAt = new Date();
     return response;
   }

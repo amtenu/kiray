@@ -314,4 +314,94 @@ describe('PropertyService', () => {
       expect(result.meta.totalPages).toBe(3);
     });
   });
+  describe('findOne', () => {
+    const mockProperty = {
+      id: 'property-456',
+      title: 'Modern Condo in Beltline',
+      description: 'Beautiful condo',
+      price: 600000,
+      priceType: 'ONE_TIME',
+      status: 'PUBLISHED',
+      slug: 'modern-condo-in-beltline-abc123',
+      address: '123 Main St SW',
+      city: 'Calgary',
+      province: 'AB',
+      propertyType: 'CONDO',
+      action: 'SELL',
+      bedrooms: 2,
+      bathrooms: 1,
+      squareFeet: 950,
+      photos: [],
+      featuredImage: null,
+      views: 0,
+      isDeleted: false,
+      deletedAt: null,
+      postedById: 'user123',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    // HAPPY PATH
+    it('should return a property by slug', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        views: 1,
+      });
+
+      const result = await service.findOne('modern-condo-in-beltline-abc123');
+
+      expect(result).toBeDefined();
+      expect(result.title).toBe(mockProperty.title);
+      expect(result.slug).toBe(mockProperty.slug);
+    });
+
+    it('should increment view count', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        views: 1,
+      });
+
+      await service.findOne('modern-condo-in-beltline-abc123');
+
+      expect(mockPrismaService.property.update).toHaveBeenCalledWith({
+        where: { id: mockProperty.id },
+        data: { views: { increment: 1 } },
+      });
+    });
+
+    // Not found
+    it('should throw 404 if property not found', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(null);
+
+      await expect(service.findOne('non-existent-slug')).rejects.toThrow(
+        'Property not found',
+      );
+    });
+
+    //  Draft
+    it('should throw 404 if property is DRAFT', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue({
+        ...mockProperty,
+        status: 'DRAFT',
+      });
+
+      await expect(
+        service.findOne('modern-condo-in-beltline-abc123'),
+      ).rejects.toThrow('Property not found');
+    });
+
+    // Deleted
+    it('should throw 404 if property is deleted', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue({
+        ...mockProperty,
+        isDeleted: true,
+      });
+
+      await expect(
+        service.findOne('modern-condo-in-beltline-abc123'),
+      ).rejects.toThrow('Property not found');
+    });
+  });
 });
