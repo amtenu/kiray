@@ -143,6 +143,31 @@ export class PropertyService {
     return this.mapToResponse(updatedProperty);
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async remove(id: string, userId: string): Promise<void> {
+    const property = await this.prisma.property.findUnique({
+      where: { id },
+    });
+
+    if (!property || property.isDeleted) {
+      throw new NotFoundException('Property not found');
+    }
+
+    if (property.postedById != userId) {
+      throw new ForbiddenException(
+        'You are not authorized to delete this property',
+      );
+    }
+
+    await this.prisma.property.update({
+      where: { id },
+      data: {
+        isDeleted: true,
+        deletedAt: new Date(),
+      },
+    });
+  }
+
   private mapToResponse(property: Property): PropertyResponseDto {
     const response = new PropertyResponseDto();
     response.id = property.id;

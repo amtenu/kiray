@@ -500,4 +500,95 @@ describe('PropertyService', () => {
       ).rejects.toThrow('Property not found');
     });
   });
+  describe('remove', () => {
+    const mockProperty = {
+      id: 'property123',
+      title: 'Modern Condo in Beltline',
+      description: 'Beautiful condo',
+      price: 850000,
+      priceType: 'ONE_TIME',
+      status: 'PUBLISHED',
+      slug: 'modern-condo-in-beltline-abc123',
+      address: '123 Main St SW',
+      city: 'Calgary',
+      province: 'AB',
+      propertyType: 'CONDO',
+      action: 'SELL',
+      bedrooms: 5,
+      bathrooms: 3,
+      squareFeet: 950,
+      photos: [],
+      featuredImage: null,
+      views: 5,
+      isDeleted: false,
+      deletedAt: null,
+      postedById: 'user123',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    // success
+    it('should soft delete a property successfully', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        isDeleted: true,
+        deletedAt: new Date(),
+      });
+
+      await expect(
+        service.remove('property123', 'user123'),
+      ).resolves.toBeUndefined();
+    });
+
+    //soft delete
+    it('should set isDeleted and deletedAt', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        isDeleted: true,
+        deletedAt: new Date(),
+      });
+
+      await service.remove('property123', 'user123');
+
+      expect(mockPrismaService.property.update).toHaveBeenCalledWith({
+        where: { id: 'property123' },
+        data: {
+          isDeleted: true,
+          deletedAt: expect.any(Date),
+        },
+      });
+    });
+
+    // not found
+    it('should throw 404 if property not found', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(null);
+
+      await expect(service.remove('property123', 'user123')).rejects.toThrow(
+        'Property not found',
+      );
+    });
+
+    // already deleted
+    it('should throw 404 if property already deleted', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue({
+        ...mockProperty,
+        isDeleted: true,
+      });
+
+      await expect(service.remove('property-123', 'user-123')).rejects.toThrow(
+        'Property not found',
+      );
+    });
+
+    //not owner
+    it('should throw 403 if user is not the owner', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+
+      await expect(
+        service.remove('property123', 'different-user'),
+      ).rejects.toThrow('You are not authorized to delete this property');
+    });
+  });
 });
