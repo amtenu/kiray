@@ -70,6 +70,6 @@ export class PropertyController {
     @Param('id') id: string,
     @Request() req: { user: { userId: string } },
   ): Promise<void> {
-    return this.propertyService.remove(id, req.user.userId);
+    return await this.propertyService.remove(id, req.user.userId);
   }
 }
