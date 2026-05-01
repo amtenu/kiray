@@ -8,6 +8,9 @@ import {
   Query,
   Param,
   Patch,
+  Delete,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { PropertyService } from './property.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
@@ -58,5 +61,15 @@ export class PropertyController {
     @Request() req: { user: { userId: string } },
   ): Promise<PropertyResponseDto> {
     return this.propertyService.update(id, dto, req.user.userId);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ): Promise<void> {
+    return this.propertyService.remove(id, req.user.userId);
   }
 }
