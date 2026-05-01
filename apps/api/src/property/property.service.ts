@@ -1,12 +1,15 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   Injectable,
   BadRequestException,
   NotFoundException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyResponseDto } from './dto/property-response.dto';
 import { PropertyStatus, Property } from '@prisma/client';
+import { UpdatePropertyDto } from './dto/update-property.dto';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
 
@@ -109,6 +112,35 @@ export class PropertyService {
       data: { views: { increment: 1 } },
     });
     return this.mapToResponse(UpdatedProperty);
+  }
+
+  async update(
+    id: string,
+    dto: UpdatePropertyDto,
+    userId: string,
+  ): Promise<PropertyResponseDto> {
+    const property = await this.prisma.property.findUnique({
+      where: { id },
+    });
+    if (!property || property.isDeleted) {
+      throw new NotFoundException('Property not found');
+    }
+
+    // 403 = user is authenticated but not authorized
+    if (property.postedById !== userId) {
+      throw new ForbiddenException(
+        'You are not authorized to update this property',
+      );
+    }
+    const updatedProperty = await this.prisma.property.update({
+      where: { id },
+      data: {
+        ...dto,
+        slug: property.slug, //slug never changes
+      },
+    });
+
+    return this.mapToResponse(updatedProperty);
   }
 
   private mapToResponse(property: Property): PropertyResponseDto {

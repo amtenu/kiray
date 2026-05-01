@@ -7,6 +7,7 @@ import { PropertyService } from './property.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyType, ActionType, PriceType } from '@prisma/client';
+import { UpdatePropertyDto } from './dto/update-property.dto';
 
 describe('PropertyService', () => {
   let service: PropertyService;
@@ -401,6 +402,101 @@ describe('PropertyService', () => {
 
       await expect(
         service.findOne('modern-condo-in-beltline-abc123'),
+      ).rejects.toThrow('Property not found');
+    });
+  });
+  describe('update', () => {
+    const mockProperty = {
+      id: 'property123',
+      title: 'Modern Condo in Beltline',
+      description: 'Beautiful condo',
+      price: 800000,
+      priceType: 'ONE_TIME',
+      status: 'PUBLISHED',
+      slug: 'modern-condo-in-beltline-abc123',
+      address: '123 Main St SW',
+      city: 'Calgary',
+      province: 'AB',
+      propertyType: 'CONDO',
+      action: 'SELL',
+      bedrooms: 2,
+      bathrooms: 1,
+      squareFeet: 950,
+      photos: [],
+      featuredImage: null,
+      views: 5,
+      isDeleted: false,
+      deletedAt: null,
+      postedById: 'user123',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    it('should update a property successfully', async () => {
+      const updateDto = new UpdatePropertyDto();
+      updateDto.price = 500000;
+
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        price: 500000,
+      });
+
+      // eslint-disable-next-line @typescript-eslint/await-thenable
+      const result = await service.update('property123', updateDto, 'user123');
+
+      expect(result.price).toBe(500000);
+      expect(result.title).toBe(mockProperty.title);
+    });
+
+    // slug remain the same
+    it('should not change slug when title is updated', async () => {
+      const updateDto = new UpdatePropertyDto();
+      updateDto.title = 'Luxury Penthouse in Beltline';
+
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrismaService.property.update.mockResolvedValue({
+        ...mockProperty,
+        title: 'Luxury Penthouse in Beltline',
+      });
+
+      // eslint-disable-next-line @typescript-eslint/await-thenable
+      const result = await service.update('property123', updateDto, 'user123');
+
+      expect(result.slug).toBe(mockProperty.slug);
+    });
+
+    // Not owner
+    it('should throw 403 if user is not the owner', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(mockProperty);
+
+      await expect(
+        service.update(
+          'property123',
+          new UpdatePropertyDto(),
+          'different-user',
+        ),
+      ).rejects.toThrow('You are not authorized to update this property');
+    });
+
+    // not found
+    it('should throw 404 if property not found', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.update('property123', new UpdatePropertyDto(), 'user123'),
+      ).rejects.toThrow('Property not found');
+    });
+
+    // deleted
+    it('should throw 404 if property is deleted', async () => {
+      mockPrismaService.property.findUnique.mockResolvedValue({
+        ...mockProperty,
+        isDeleted: true,
+      });
+
+      await expect(
+        service.update('property123', new UpdatePropertyDto(), 'user123'),
       ).rejects.toThrow('Property not found');
     });
   });

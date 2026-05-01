@@ -7,10 +7,12 @@ import {
   Get,
   Query,
   Param,
+  Patch,
 } from '@nestjs/common';
 import { PropertyService } from './property.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyResponseDto } from './dto/property-response.dto';
+import { UpdatePropertyDto } from './dto/update-property.dto';
 import { AuthGuard } from '../auth/auth.guard';
 
 @Controller('api/v1/properties')
@@ -46,5 +48,15 @@ export class PropertyController {
     @Param('slug') slug: string,
   ): Promise<PropertyResponseDto> {
     return this.propertyService.findOne(slug);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() dto: UpdatePropertyDto,
+    @Request() req: { user: { userId: string } },
+  ): Promise<PropertyResponseDto> {
+    return this.propertyService.update(id, dto, req.user.userId);
   }
 }
