@@ -6,6 +6,7 @@ import {
   Request,
   Get,
   Query,
+  Param,
 } from '@nestjs/common';
 import { PropertyService } from './property.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
@@ -37,5 +38,13 @@ export class PropertyController {
       page: parseInt(page, 10),
       limit: parseInt(limit, 10),
     });
+  }
+
+  @Get(':slug')
+  async findOne(
+    //:slug captures "modern-condo-abc123"
+    @Param('slug') slug: string,
+  ): Promise<PropertyResponseDto> {
+    return this.propertyService.findOne(slug);
   }
 }
