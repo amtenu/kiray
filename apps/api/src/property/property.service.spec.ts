@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyType, ActionType, PriceType } from '@prisma/client';
 import { UpdatePropertyDto } from './dto/update-property.dto';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 
 describe('PropertyService', () => {
   let service: PropertyService;
@@ -27,6 +28,12 @@ describe('PropertyService', () => {
       update: jest.fn(),
     },
   };
+  const mockCacheManager = {
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn().mockResolvedValue(undefined),
+    del: jest.fn().mockResolvedValue(undefined),
+    clear: jest.fn().mockResolvedValue(undefined),
+  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -35,6 +42,10 @@ describe('PropertyService', () => {
         {
           provide: PrismaService,
           useValue: mockPrismaService,
+        },
+        {
+          provide: CACHE_MANAGER,
+          useValue: mockCacheManager,
         },
       ],
     }).compile();

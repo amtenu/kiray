@@ -4,6 +4,7 @@ import {
   BadRequestException,
   NotFoundException,
   ForbiddenException,
+  Inject,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
@@ -12,12 +13,17 @@ import { PropertyStatus, Property } from '@prisma/client';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
 
 const CALGARY_PRICE_MIN = 10000;
 const CALGARY_PRICE_MAX = 50000000;
 @Injectable()
 export class PropertyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+  ) {}
 
   async create(
     dto: CreatePropertyDto,
@@ -51,6 +57,9 @@ export class PropertyService {
       data: { role: 'SELLER' },
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    await this.cacheManager.clear();
+
     return this.mapToResponse(property);
   }
 
@@ -64,6 +73,20 @@ export class PropertyService {
     };
   }> {
     const { page, limit } = params;
+
+    const cacheKey = `properties:page:${page}:limit:${limit}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      return cached as {
+        data: PropertyResponseDto[];
+        meta: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
+      };
+    }
     const skip = (page - 1) * limit;
 
     const [properties, total] = await Promise.all([
@@ -87,7 +110,7 @@ export class PropertyService {
     ]);
     const totalPages = Math.ceil(total / limit);
 
-    return {
+    const result = {
       data: properties.map((property) => this.mapToResponse(property)),
       meta: {
         total,
@@ -96,9 +119,17 @@ export class PropertyService {
         totalPages,
       },
     };
+    await this.cacheManager.set(cacheKey, result);
+    return result;
   }
 
   async findOne(slug: string): Promise<PropertyResponseDto> {
+    const cacheKey = `property:${slug}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      return cached as PropertyResponseDto;
+    }
+
     const property = await this.prisma.property.findUnique({
       where: { slug },
     });
@@ -111,7 +142,11 @@ export class PropertyService {
       where: { id: property.id },
       data: { views: { increment: 1 } },
     });
-    return this.mapToResponse(UpdatedProperty);
+
+    const response = this.mapToResponse(UpdatedProperty);
+
+    await this.cacheManager.set(cacheKey, response);
+    return response;
   }
 
   async update(
@@ -139,6 +174,10 @@ export class PropertyService {
         slug: property.slug, //slug never changes
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).del(`property:${property.slug}`);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).clear();
 
     return this.mapToResponse(updatedProperty);
   }
@@ -166,6 +205,12 @@ export class PropertyService {
         deletedAt: new Date(),
       },
     });
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).del(`property:${property.slug}`);
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).clear();
   }
 
   private mapToResponse(property: Property): PropertyResponseDto {
