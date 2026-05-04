@@ -57,6 +57,9 @@ export class PropertyService {
       data: { role: 'SELLER' },
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    await this.cacheManager.clear();
+
     return this.mapToResponse(property);
   }
 
@@ -121,6 +124,12 @@ export class PropertyService {
   }
 
   async findOne(slug: string): Promise<PropertyResponseDto> {
+    const cacheKey = `property:${slug}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      return cached as PropertyResponseDto;
+    }
+
     const property = await this.prisma.property.findUnique({
       where: { slug },
     });
@@ -133,7 +142,11 @@ export class PropertyService {
       where: { id: property.id },
       data: { views: { increment: 1 } },
     });
-    return this.mapToResponse(UpdatedProperty);
+
+    const response = this.mapToResponse(UpdatedProperty);
+
+    await this.cacheManager.set(cacheKey, response);
+    return response;
   }
 
   async update(
@@ -161,6 +174,10 @@ export class PropertyService {
         slug: property.slug, //slug never changes
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).del(`property:${property.slug}`);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).clear();
 
     return this.mapToResponse(updatedProperty);
   }
@@ -188,6 +205,12 @@ export class PropertyService {
         deletedAt: new Date(),
       },
     });
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).del(`property:${property.slug}`);
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    await (this.cacheManager as any).clear();
   }
 
   private mapToResponse(property: Property): PropertyResponseDto {
