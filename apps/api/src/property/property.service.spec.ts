@@ -9,6 +9,7 @@ import { CreatePropertyDto } from './dto/create-property.dto';
 import { PropertyType, ActionType, PriceType } from '@prisma/client';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { SearchPropertyDto, SortBy } from './dto/search-property.dto';
 
 describe('PropertyService', () => {
   let service: PropertyService;
@@ -600,6 +601,159 @@ describe('PropertyService', () => {
       await expect(
         service.remove('property123', 'different-user'),
       ).rejects.toThrow('You are not authorized to delete this property');
+    });
+  });
+  describe('search', () => {
+    const mockProperties = [
+      {
+        id: 'property-123',
+        title: 'Modern Condo in Beltline',
+        description: 'Beautiful condo',
+        price: 450000,
+        priceType: 'ONE_TIME',
+        status: 'PUBLISHED',
+        slug: 'modern-condo-in-beltline-abc123',
+        address: '123 Main St SW',
+        city: 'Calgary',
+        province: 'AB',
+        neighborhood: 'Beltline',
+        propertyType: 'CONDO',
+        action: 'SELL',
+        bedrooms: 2,
+        bathrooms: 1,
+        squareFeet: 950,
+        photos: [],
+        featuredImage: null,
+        views: 50,
+        isDeleted: false,
+        deletedAt: null,
+        postedById: 'user-123',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+
+    //  empty search
+    it('should return latest listings for empty search', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      const result = await service.search(dto);
+
+      expect(result.data).toBeDefined();
+      expect(result.meta).toBeDefined();
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+    });
+
+    // search by text
+    it('should search by text query', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      dto.q = 'condo';
+      const result = await service.search(dto);
+
+      expect(result.data.length).toBeGreaterThan(0);
+      expect(result.meta.query).toBe('condo');
+    });
+
+    //  filter by city
+    it('should filter by city', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      dto.city = 'Calgary';
+      const result = await service.search(dto);
+
+      expect(mockPrismaService.property.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            city: 'Calgary',
+          }),
+        }),
+      );
+      expect(result.data).toBeDefined();
+    });
+
+    //filter by price range
+    it('should filter by price range', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      dto.minPrice = 300000;
+      dto.maxPrice = 600000;
+      const result = await service.search(dto);
+
+      expect(mockPrismaService.property.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            price: expect.objectContaining({
+              gte: 300000,
+              lte: 600000,
+            }),
+          }),
+        }),
+      );
+      expect(result.data).toBeDefined();
+    });
+
+    //  filter by propertyType
+    it('should filter by propertyType', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      dto.propertyType = PropertyType.CONDO;
+      const result = await service.search(dto);
+
+      expect(mockPrismaService.property.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            propertyType: PropertyType.CONDO,
+          }),
+        }),
+      );
+      expect(result.data).toBeDefined();
+    });
+
+    // empty results
+    it('should return empty array when no properties match', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue([]);
+      mockPrismaService.property.count.mockResolvedValue(0);
+
+      const dto = new SearchPropertyDto();
+      dto.q = 'nonexistent property xyz';
+      const result = await service.search(dto);
+
+      expect(result.data).toEqual([]);
+      expect(result.meta.total).toBe(0);
+    });
+
+    //  all filters combined
+    it('should handle all filters combined', async () => {
+      mockPrismaService.property.findMany.mockResolvedValue(mockProperties);
+      mockPrismaService.property.count.mockResolvedValue(1);
+
+      const dto = new SearchPropertyDto();
+      dto.q = 'condo';
+      dto.city = 'Calgary';
+      dto.propertyType = PropertyType.CONDO;
+      dto.action = ActionType.SELL;
+      dto.minPrice = 300000;
+      dto.maxPrice = 600000;
+      dto.minBedrooms = 2;
+      dto.sortBy = SortBy.PRICE_ASC;
+      dto.page = 1;
+      dto.limit = 10;
+
+      const result = await service.search(dto);
+      expect(result.data).toBeDefined();
+      expect(result.meta).toBeDefined();
     });
   });
 });

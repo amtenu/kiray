@@ -15,6 +15,7 @@ import slugify from 'slugify';
 import { nanoid } from 'nanoid';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
+import { SearchPropertyDto, SortBy } from './dto/search-property.dto';
 
 const CALGARY_PRICE_MIN = 10000;
 const CALGARY_PRICE_MAX = 50000000;
@@ -211,6 +212,103 @@ export class PropertyService {
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     await (this.cacheManager as any).clear();
+  }
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async search(dto: SearchPropertyDto): Promise<{
+    data: PropertyResponseDto[];
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      query: string;
+    };
+  }> {
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const cacheKey = `search:${JSON.stringify(dto)}`;
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      return cached as {
+        data: PropertyResponseDto[];
+        meta: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+          query: string;
+        };
+      };
+    }
+    const where: any = {
+      status: 'PUBLISHED',
+      isDeleted: false,
+      ...(dto.city && { city: dto.city }),
+      ...(dto.neighborhood && { neighborhood: dto.neighborhood }),
+      ...(dto.propertyType && { propertyType: dto.propertyType }),
+      ...(dto.action && { action: dto.action }),
+      ...(dto.minBedrooms && { bedrooms: { gte: dto.minBedrooms } }),
+      ...(dto.minBathrooms && { bathrooms: { gte: dto.minBathrooms } }),
+      ...((dto.minPrice || dto.maxPrice) && {
+        price: {
+          ...(dto.minPrice && { gte: dto.minPrice }),
+          ...(dto.maxPrice && { lte: dto.maxPrice }),
+        },
+      }),
+
+      ...(dto.q && {
+        OR: [
+          { title: { contains: dto.q, mode: 'insensitive' } },
+          { description: { contains: dto.q, mode: 'insensitive' } },
+          { address: { contains: dto.q, mode: 'insensitive' } },
+          { neighborhood: { contains: dto.q, mode: 'insensitive' } },
+        ],
+      }),
+    };
+    const orderBy = this.buildOrderBy(dto.sortBy);
+
+    const [properties, total] = await Promise.all([
+      this.prisma.property.findMany({
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        where,
+        orderBy,
+        skip,
+        take: limit,
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      this.prisma.property.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+    const result = {
+      data: properties.map((property) => this.mapToResponse(property)),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+        query: dto.q ?? '',
+      },
+    };
+
+    await this.cacheManager.set(cacheKey, result, 120);
+
+    return result;
+  }
+  private buildOrderBy(sortBy?: SortBy) {
+    switch (sortBy) {
+      case SortBy.PRICE_ASC:
+        return { price: 'asc' as const };
+      case SortBy.PRICE_DESC:
+        return { price: 'desc' as const };
+      case SortBy.MOST_VIEWED:
+        return { views: 'desc' as const };
+      case SortBy.NEWEST:
+      default:
+        return { createdAt: 'desc' as const };
+    }
   }
 
   private mapToResponse(property: Property): PropertyResponseDto {

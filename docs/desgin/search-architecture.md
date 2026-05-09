@@ -221,4 +221,5 @@ model PropertyReview {
   property   Property @relation(...)
   user       User     @relation(...)
 }
+
 ```

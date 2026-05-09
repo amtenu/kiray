@@ -25,6 +25,7 @@ import {
   ApiQuery,
   ApiParam,
 } from '@nestjs/swagger';
+import { SearchPropertyDto } from './dto/search-property.dto';
 
 @ApiTags('Properties') //all property endpoints grouped
 @Controller('api/v1/properties')
@@ -69,7 +70,12 @@ export class PropertyController {
       limit: parseInt(limit, 10),
     });
   }
-
+  @ApiOperation({ summary: 'Search properties with filters' })
+  @ApiResponse({ status: 200, description: 'Returns filtered properties' })
+  @Get('search')
+  async search(@Query() dto: SearchPropertyDto) {
+    return this.propertyService.search(dto);
+  }
   @ApiOperation({ summary: 'Get a property by slug' })
   @ApiResponse({
     status: 200,
