@@ -49,6 +49,7 @@ model Property {
   isDeleted         Boolean        @default(false)
   deletedAt         DateTime?
   postedBy          User           @relation(fields: [postedById], references: [id])
+  propertyPhotos  PropertyPhoto[]
 }
 
 model User {
@@ -60,6 +61,46 @@ model User {
   updatedAt  DateTime   @updatedAt
   role       UserRole   @default(BUYER)
   properties Property[]
+}
+
+model PropertyPhoto {
+  id              String            @id @default(cuid())
+  propertyId      String
+
+  
+  s3Key           String            @unique
+
+  
+  url             String?           // original
+  thumbnailUrl    String?           // 200x200 WebP
+  mediumUrl       String?           // 800x600 WebP
+
+
+  order           Int               @default(0)
+  isFeatured      Boolean           @default(false)
+
+ 
+  size            Int               // bytes
+  mimeType        String
+
+
+  status          PhotoUploadStatus @default(PENDING)
+  uploadedAt      DateTime?
+
+
+  isModerated     Boolean           @default(false)
+  moderationScore Float?
+  isFlagged       Boolean           @default(false)
+  flagReason      String?
+
+  createdAt       DateTime          @default(now())
+
+ 
+  property        Property          @relation(fields: [propertyId], references: [id])
+
+  @@index([propertyId])
+  @@index([status])
+  @@index([isFlagged])
 }
 
 enum PropertyType {
@@ -89,4 +130,12 @@ enum ActionType {
 enum PriceType {
   ONE_TIME
   RECURRING
+}
+enum PhotoUploadStatus {
+  PENDING
+  UPLOADING
+  PROCESSING
+  APPROVED
+  REJECTED
+  FAILED
 }
