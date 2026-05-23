@@ -24,6 +24,31 @@ export class PhotoService {
     private readonly stepFunctionsService: StepFunctionsService,
   ) {}
 
+  /**
+   * Gets all approved photos for a property
+   * @param propertyId - Property ID
+   */
+  async getPhotos(propertyId: string) {
+    return this.prisma.propertyPhoto.findMany({
+      where: {
+        propertyId,
+        status: PhotoUploadStatus.APPROVED,
+      },
+      orderBy: { order: 'asc' },
+      select: {
+        id: true,
+        url: true,
+        thumbnailUrl: true,
+        mediumUrl: true,
+        order: true,
+        isFeatured: true,
+        size: true,
+        mimeType: true,
+        uploadedAt: true,
+      },
+    });
+  }
+
   async getUploadUrls(
     propertyId: string,
     userId: string,
