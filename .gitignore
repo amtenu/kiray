@@ -30,4 +30,4 @@ pnpm-debug.log*
 .docker.env
 secrets/
 .env
-access-key
+access-keyinfrastructure/lambda/**/node_modules/
