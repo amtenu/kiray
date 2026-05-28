@@ -61,7 +61,8 @@ for FUNC in "${FUNCTIONS[@]}"; do
         --layers ${LAYER_ARN} \
         --timeout 30 \
         --memory-size 512 \
-        --region ${REGION}
+        --region ${REGION} \
+        --no-cli-pager 
     else
       # Non-image tasks stay on standard 256MB micro-instances to manage cloud spend
       aws lambda create-function \
@@ -72,7 +73,8 @@ for FUNC in "${FUNCTIONS[@]}"; do
         --zip-file fileb://${FUNC}.zip \
         --timeout 30 \
         --memory-size 256 \
-        --region ${REGION}
+        --region ${REGION} \
+        --no-cli-pager 
     fi
   else
     # Quick hot-swap of codebase directly bypassing config modifications for faster speeds
@@ -92,7 +94,8 @@ for FUNC in "${FUNCTIONS[@]}"; do
       FROM_EMAIL=noreply@kiray.ca,
       APP_URL=http://localhost:3000
     }" \
-    --region ${REGION}
+    --region ${REGION} \
+    --no-cli-pager 
 
   # Delete local zip file post-upload to keep the workspace git history clean
   rm ${FUNC}.zip
