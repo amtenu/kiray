@@ -31,4 +31,4 @@ pnpm-debug.log*
 secrets/
 .env
 access-keyinfrastructure/lambda/**/node_modules/
-infrastructure/lambda/set-env-vars.sh
+

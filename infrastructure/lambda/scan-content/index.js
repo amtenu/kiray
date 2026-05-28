@@ -1,7 +1,12 @@
 // scans image for inappropriate content
 
 const AWS = require("aws-sdk");
-const rekognition = new AWS.Rekognition();
+// S3 in Canada, Rekognition in US
+// Rekognition not available in ca-central-1
+const s3 = new AWS.S3({ region: "ca-central-1" });
+const rekognition = new AWS.Rekognition({
+  region: "us-east-1",
+});
 
 // content categories to block
 // whitelist of inappropriate content types from AWS Rekognition moderation taxonomy
@@ -25,13 +30,23 @@ exports.handler = async (event) => {
   const { bucket, key, photoId, propertyId, userId } = event;
 
   try {
+    const image = await s3
+      .getObject({
+        Bucket: bucket,
+        Key: key,
+      })
+      .promise();
+    console.log("Image downloaded from S3 successfully");
+
+    const imageBuffer = Buffer.from(image.Body);
     const result = await rekognition
       .detectModerationLabels({
         Image: {
-          S3Object: {
-            Bucket: bucket,
-            Name: key,
-          },
+          // S3Object: {
+          //   Bucket: bucket,
+          //   Name: key,
+          // },
+          Bytes: imageBuffer,
         },
         MinConfidence: CONFIDENCE_THRESHOLD,
       })
@@ -81,6 +96,19 @@ exports.handler = async (event) => {
     if (error.name === "InappropriateContentError") {
       throw error;
     }
+    console.error(
+      "Full error object:",
+      JSON.stringify({
+        message: error.message,
+        code: error.code,
+        statusCode: error.statusCode,
+        name: error.name,
+        region: error.region,
+      }),
+    );
+
+    const errorMessage =
+      error.message || error.code || error.statusCode || "Unknown error";
     console.error("Content scan failed:", error.message);
     throw new Error(`ContentScanError: ${error.message}`);
   }
