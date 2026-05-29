@@ -28,3 +28,8 @@ pnpm-debug.log*
 .cache/.docker.env
 
 .docker.env
+secrets/
+.env
+access-keyinfrastructure/lambda/**/node_modules/
+
+infrastructure/lambda/layers/**/*.zip

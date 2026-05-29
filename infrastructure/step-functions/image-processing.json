@@ -1,0 +1,97 @@
+{
+  "Comment": "Kiray Image Processing Workflow",
+  "StartAt": "ValidateImage",
+  "States": {
+    "ValidateImage": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-validate-image",
+      "Next": "ScanContent",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "HandleFailure"
+        }
+      ],
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2
+        }
+      ]
+    },
+    "ScanContent": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-scan-content",
+      "Next": "GenerateSizes",
+      "Catch": [
+        {
+          "ErrorEquals": ["InappropriateContentError"],
+          "Next": "HandleRejection"
+        },
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "HandleFailure"
+        }
+      ]
+    },
+    "GenerateSizes": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "GenerateThumbnail",
+          "States": {
+            "GenerateThumbnail": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-generate-thumbnail",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "GenerateMedium",
+          "States": {
+            "GenerateMedium": {
+              "Type": "Task",
+              "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-generate-medium",
+              "End": true
+            }
+          }
+        }
+      ],
+      "Next": "UpdateDatabase",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "HandleFailure"
+        }
+      ]
+    },
+    "UpdateDatabase": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-update-database",
+      "Next": "NotifyUser",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "HandleFailure"
+        }
+      ]
+    },
+    "NotifyUser": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-notify-user",
+      "End": true
+    },
+    "HandleRejection": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-handle-rejection",
+      "End": true
+    },
+    "HandleFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ca-central-1:516733997966:function:kiray-handle-failure",
+      "End": true
+    }
+  }
+}
