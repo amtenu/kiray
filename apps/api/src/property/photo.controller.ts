@@ -26,6 +26,7 @@ import { UploadUrlsDto } from './dto/upload-urls.dto';
 import { ConfirmUploadDto } from './dto/confirm-upload.dto';
 import { ReorderPhotosDto } from './dto/reorder-photos.dto';
 import { WebhookImageProcessedDto } from './dto/webhook-image-processed.dto';
+import { WebhookGuard } from './webhook.guard';
 
 @ApiTags('Property Photos')
 @Controller('api/v1/properties')
@@ -134,6 +135,7 @@ export class PhotoController {
   @ApiResponse({ status: 200, description: 'Webhook processed' })
   //  no auth guard - called by Lambda ,it uses secret key not JWT
   @Post('webhook/image-processed')
+  @UseGuards(WebhookGuard)
   @HttpCode(HttpStatus.OK)
   async imageProcessedWebhook(
     @Body() dto: WebhookImageProcessedDto,
