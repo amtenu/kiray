@@ -11,7 +11,7 @@ type Property = {
 };
 
 async function getProperties(): Promise<Property[]> {
-  const res = await fetch("http://localhost:3001/api/v1/properties", {
+  const res = await fetch("http://localhost:3001/api/v1/properties?limit=50", {
     cache: "no-store",
   });
 
