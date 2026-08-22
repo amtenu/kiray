@@ -186,6 +186,13 @@ const listings = [
   },
 ];
 
+const demoPhotos = [
+  'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800',
+  'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800',
+  'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800',
+  'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800',
+  'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800',
+];
 async function main() {
   console.log(' Seeding database...');
 
@@ -210,6 +217,7 @@ async function main() {
       data: {
         ...item,
         propertyType: item.propertyType as PropertyType,
+        photos: [demoPhotos[listings.indexOf(item) % demoPhotos.length]],
         // slug: title + short random suffix
         slug: `${slugify(item.title, { lower: true, strict: true })}-${nanoid(6)}`,
         description: item.description,

@@ -2,6 +2,7 @@ import Link from "next/link";
 type Property = {
   id: string;
   slug: string;
+  photos: string[];
   title: string;
   description: string;
   price: number;
@@ -46,6 +47,13 @@ export default async function SearchPage() {
               href={`/listings/${property.slug}`}
               className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition block"
             >
+              {property.photos && property.photos.length > 0 && (
+                <img
+                  src={property.photos[0]}
+                  alt={property.title}
+                  className="w-full h-48 object-cover rounded-md mb-4"
+                />
+              )}
               <div className="text-2xl font-bold text-blue-600 mb-2">
                 ${property.price.toLocaleString()}
               </div>

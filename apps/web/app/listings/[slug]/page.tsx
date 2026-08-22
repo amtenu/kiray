@@ -2,6 +2,7 @@
 type Property = {
   id: string;
   slug: string;
+  photos: string[];
   title: string;
   description: string;
   price: number;
@@ -41,6 +42,13 @@ export default async function ListingPage({
   return (
     <main className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-12 max-w-3xl">
+        {property.photos && property.photos.length > 0 && (
+          <img
+            src={property.photos[0]}
+            alt={property.title}
+            className="w-full h-80 object-cover rounded-lg mb-6"
+          />
+        )}
         <div className="text-3xl font-bold text-blue-600 mb-2">
           ${property.price.toLocaleString()}
         </div>

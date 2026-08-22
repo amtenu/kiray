@@ -325,13 +325,13 @@ export class PropertyService {
     response.province = property.province;
     response.propertyType = property.propertyType;
     response.action = property.action;
-    response.bedrooms = null;
-    response.bathrooms = null;
-    response.squareFeet = null;
-    response.photos = [];
-    response.featuredImage = null;
+    response.bedrooms = property.bedrooms;
+    response.bathrooms = property.bathrooms;
+    response.squareFeet = property.squareFeet;
+    response.photos = property.photos;
+    response.featuredImage = property.featuredImage;
     response.views = property.views;
-    response.createdAt = new Date();
+    response.createdAt = property.createdAt;
     return response;
   }
 }
