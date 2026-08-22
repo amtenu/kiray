@@ -1,3 +1,4 @@
+import Link from "next/link";
 type Property = {
   id: string;
   slug: string;
@@ -40,9 +41,10 @@ export default async function SearchPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {properties.map((property) => (
-            <div
+            <Link
               key={property.id}
-              className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition"
+              href={`/listings/${property.slug}`}
+              className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition block"
             >
               <div className="text-2xl font-bold text-blue-600 mb-2">
                 ${property.price.toLocaleString()}
@@ -56,7 +58,7 @@ export default async function SearchPage() {
               <p className="text-gray-500 text-sm line-clamp-2">
                 {property.description}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
