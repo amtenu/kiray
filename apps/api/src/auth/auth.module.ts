@@ -10,9 +10,21 @@ import { UserService } from '../user/user.service';
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'secret',
-      signOptions: { expiresIn: '1d' },
+    JwtModule.registerAsync({
+      useFactory: () => {
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+          throw new Error(
+            'JWT_SECRET is not set.No start without signing secret',
+          );
+        }
+        return {
+          secret,
+          signOptions: {
+            expiresIn: '1d',
+          },
+        };
+      },
     }),
   ],
   controllers: [AuthController],
