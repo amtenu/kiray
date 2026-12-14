@@ -202,7 +202,7 @@ async function main() {
     update: {},
     create: {
       email: 'seed@kiray.ca',
-      password: 'aman123',
+      password: 'seed-user-not-a-real-password',
       name: 'Kiray Seed',
       role: 'SELLER',
     },
