@@ -19,9 +19,12 @@ type Property = {
 
 //fetch ONE listing by its slug the detail page needs the specific listing the user clicked
 async function getProperty(slug: string): Promise<Property> {
-  const res = await fetch(`http://localhost:3001/api/v1/properties/${slug}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/v1/properties/${slug}`,
+    {
+      cache: "no-store",
+    },
+  );
 
   if (!res.ok) {
     throw new Error("Failed to fetch property");
